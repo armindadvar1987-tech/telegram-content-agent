@@ -1,4 +1,4 @@
-ame: Daily Telegram Post
+name: Daily Telegram Post
 
 on:
   schedule:
