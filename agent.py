@@ -32,6 +32,7 @@ TOPICS_FILE = BASE_DIR / "topics.json"
 OUTPUT_DIR = BASE_DIR / "output"
 QUEUE_DIR = BASE_DIR / "queue"          # عکس‌های آماده باکیفیت (اولویت اول)
 DONE_DIR = BASE_DIR / "queue" / ".used"  # عکس‌های مصرف‌شده
+HISTORY_FILE = BASE_DIR / "used_topics.json"  # تاریخچه موضوعات استفاده‌شده
 OUTPUT_DIR.mkdir(exist_ok=True)
 QUEUE_DIR.mkdir(exist_ok=True)
 DONE_DIR.mkdir(exist_ok=True)
@@ -46,10 +47,53 @@ def load_topics():
         return json.load(f)
 
 
+def _read_history():
+    if HISTORY_FILE.exists():
+        try:
+            return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            return []
+    return []
+
+
+def _write_history(history):
+    HISTORY_FILE.write_text(
+        json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
+def record_topic(title: str):
+    """ثبت موضوعی که واقعاً منتشر شد (برای جلوگیری از تکرار)"""
+    history = _read_history()
+    if title not in history:
+        history.append(title)
+        _write_history(history)
+
+
 def get_today_topic(topics):
-    """بر اساس روز سال، موضوع امروز را انتخاب می‌کند (چرخشی)"""
-    day_of_year = datetime.date.today().timetuple().tm_yday
-    return topics[day_of_year % len(topics)]
+    """
+    انتخاب موضوع بدون تکرار در یک دوره کامل:
+    ۱) موضوعات استفاده‌شده در HISTORY_FILE ذخیره می‌شوند.
+    ۲) هر بار از بین موضوعات «استفاده‌نشده» یکی تصادفی انتخاب می‌شود.
+    ۳) وقتی همه استفاده شدند، دوره جدید شروع می‌شود.
+    (ثبت در تاریخچه فقط بعد از ارسال موفق انجام می‌شود → record_topic)
+    """
+    history = _read_history()
+    used_titles = set(history)
+    available = [t for t in topics if t["title"] not in used_titles]
+
+    # اگر همه موضوعات استفاده شدند → دوره جدید
+    if not available:
+        print("🔄 دوره جدید موضوعات شروع شد (همه موضوع‌ها استفاده شده بودند).")
+        _write_history([])
+        history = []
+        available = list(topics)
+
+    chosen = random.choice(available)
+    remaining = len(topics) - len(history) - 1
+    print(f"📚 تاریخچه: {len(history)}/{len(topics)} استفاده‌شده "
+          f"({remaining} باقی‌مانده در این دوره)")
+    return chosen
 
 
 # ---------- صف عکس‌های آماده ----------
@@ -271,6 +315,7 @@ def main():
         return
 
     if send_to_telegram(img_path, caption):
+        record_topic(topic["title"])   # فقط وقتی ارسال موفق بود ثبت می‌شود
         print("\n🎉 با موفقیت به کانال تلگرام ارسال شد!")
         print(f"   🔗 https://t.me/{CHANNEL_ID.lstrip('@')}")
     else:

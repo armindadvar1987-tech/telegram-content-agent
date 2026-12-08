@@ -58,5 +58,125 @@
     "en_theme": "reposting content on different platforms",
     "tip": "یک محتوای خوب را برای اینستاگرام، یوتیوب شورتس و تلگرام بازنشر کن.",
     "action": "پست دیروز را در یک پلتفرم دیگر هم بگذار."
+  },
+  {
+    "title": "قصه‌گویی در ویدیو",
+    "en_theme": "storytelling narrative arc with film clapperboard and book",
+    "tip": "آدم‌ها آمار را فراموش می‌کنند ولی قصه را نه. هر ویدیو یک قهرمان، یک مشکل و یک راه‌حل دارد.",
+    "action": "ویدیوی بعدی‌ات را در قالب یک قصه کوتاه بنویس."
+  },
+  {
+    "title": "طراحی تامبنیل",
+    "en_theme": "youtube thumbnail design with bold shapes and play button",
+    "tip": "تامبنیل خوب ۸۰٪ نرخ کلیک را می‌سازد. متن کم، کنتراست بالا، چهره انسانی.",
+    "action": "برای ویدیوی بعدی ۲ تامبنیل مختلف بساز و تست کن."
+  },
+  {
+    "title": "اصلاح رنگ (Color Grading)",
+    "en_theme": "color grading panel with gradient color wheel",
+    "tip": "رنگ، حس ویدیو را می‌سازد. یک LUT ساده و ثابت، هویت بصری‌ات می‌شود.",
+    "action": "روی ویدیوی بعدی یک LUT ثابت اعمال کن."
+  },
+  {
+    "title": "تصاویر تکمیلی (B-Roll)",
+    "en_theme": "b-roll footage clips on film strip",
+    "tip": "B-Roll ویدیو را از «گفتن» به «نشان دادن» می‌برد. ۵ ثانیه کات اضافه، خستگی را کم می‌کند.",
+    "action": "برای ویدیوی بعدی ۳ کات B-Roll آماده کن."
+  },
+  {
+    "title": "آهنگ و موسیقی ترند",
+    "en_theme": "trending audio music waves and play button",
+    "tip": "صدای ترند، دسترسی رایگان به مخاطب جدید است. هفته‌ای یک بار صداهای ترند را چک کن.",
+    "action": "یک آهنگ‌ ترند را برای پست بعدی ذخیره کن."
+  },
+  {
+    "title": "دعوت به اقدام (CTA)",
+    "en_theme": "call to action buttons with hand pointer",
+    "tip": "اگر نگویی چه کنن، هیچ کاری نمی‌کنن. یک CTA واضح در هر پست.",
+    "action": "آخر پست بعدی یک CTA مشخص بگذار."
+  },
+  {
+    "title": "برند شخصی",
+    "en_theme": "personal brand identity with profile avatar and color palette",
+    "tip": "مردم آدم‌ها را دنبال می‌کنند نه صفحه‌ها. یک رنگ، یک فونت، یک لحن ثابت.",
+    "action": "پالت رنگ و فونت صفحه‌ات را یکسان کن."
+  },
+  {
+    "title": "همکاری و کالاب",
+    "en_theme": "collaboration between two creators, handshake and shared screen",
+    "tip": "کالاب با یک کریتور هم‌مسیر، سریع‌ترین راه رشد مشترک است.",
+    "action": "به یک کریتور هم‌حوزه پیام بده و ایده کالاب بده."
+  },
+  {
+    "title": "درآمدزایی از محتوا",
+    "en_theme": "monetization growth, coins and chart going up",
+    "tip": "اول اعتماد، بعد درآمد. خدمات، محصول دیجیتال و اسپانسر، سه مسیر اصلی‌اند.",
+    "action": "یک خدمت یا محصول کوچک برای فروش تعریف کن."
+  },
+  {
+    "title": "لایو استریم",
+    "en_theme": "live streaming setup with camera and live badge",
+    "tip": "لایو، صمیمیت می‌سازد. حتی ۱۵ دقیقه لایو هفتگی، جامعه می‌سازد.",
+    "action": "یک زمان ثابت برای لایو هفتگی تعیین کن."
+  },
+  {
+    "title": "پادکست و صدا",
+    "en_theme": "podcast recording setup with headphones and waveform",
+    "tip": "صدا کم‌هزینه‌ترین رسانه است. با یک گوشی و میکروفون ارزان شروع کن.",
+    "action": "یک قسمت آزمایشی ۵ دقیقه‌ای ضبط کن."
+  },
+  {
+    "title": "فیلمبرداری با موبایل",
+    "en_theme": "smartphone filmmaking with gimbal stabilizer",
+    "tip": "موبایل امروز کافی است. مهم‌تر از دوربین: نور، صدا و ترکیب‌بندی.",
+    "action": "یک ویدیو کامل فقط با گوشی بساز."
+  },
+  {
+    "title": "ترکیب‌بندی کادر",
+    "en_theme": "rule of thirds composition grid over camera viewfinder",
+    "tip": "قانون یک‌سوم: سوژه را روی خطوط تقسیم بگذار، نه وسط کادر.",
+    "action": "قبل از ضبط، گرید گوشی را روشن کن."
+  },
+  {
+    "title": "زیرنویس و متن",
+    "en_theme": "video subtitles and text overlay on screen",
+    "tip": "بیشتر مردم بدون صدا تماشا می‌کنند. زیرنویس یعنی ۲ برابر مخاطب.",
+    "action": "همه ویدیوها را با زیرنویس منتشر کن."
+  },
+  {
+    "title": "ترند و وایرال شدن",
+    "en_theme": "trending chart with fire and viral arrows",
+    "tip": "ترند را تقلید نکن، بومی‌سازی کن. برای حوزه خودت پیاده کن.",
+    "action": "یک ترند این هفته را با موضوع خودت بازسازی کن."
+  },
+  {
+    "title": "مخاطب هدف",
+    "en_theme": "target audience persona with circular profile",
+    "tip": "برای «همه» تولید کنی، برای «هیچ‌کس» تولید کردی. یک مخاطب مشخص انتخاب کن.",
+    "action": "پروفایل مخاطب اصلی‌ات را در ۳ خط بنویس."
+  },
+  {
+    "title": "مدیریت زمان تولید",
+    "en_theme": "time management with clock and production batching",
+    "tip": "دسته‌ای کار کن: یک روز فیلم کن، یک روز ادیت. کل هفته آرام می‌شود.",
+    "action": "یک روز این هفته را کامل به ضبط اختصاص بده."
+  },
+  {
+    "title": "کیفیت vs کمیت",
+    "en_theme": "balance scale comparing quality and quantity of videos",
+    "tip": "اول ۵۰ ویدیو بساز تا بفهمی چه چیزی کار می‌کند. بعد کیفیت را بالا ببر.",
+    "action": "امروز یک ویدیو منتشر کن، حتی ناقص."
+  },
+  {
+    "title": "الهام و ایده‌برداری",
+    "en_theme": "inspiration moodboard with images and colors",
+    "tip": "یک مود‌بورد بساز: ۲۰ عکس و ویدیو که دوست داری، همه جواب‌ها آن‌جاست.",
+    "action": "امروز ۱۰ رفرنس ذخیره کن."
+  },
+  {
+    "title": "سئو و کلمات کلیدی",
+    "en_theme": "search engine optimization with magnifying glass and hashtag",
+    "tip": "قبل از ساخت، ببین مردم چه واژه‌ای را جست‌وجو می‌کنند. همان را در عنوان و کپشن بگذار.",
+    "action": "برای موضوع بعدی، ۵ کلمه کلیدی پیدا کن."
   }
 ]
