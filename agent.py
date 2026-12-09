@@ -21,6 +21,8 @@ import requests
 from pathlib import Path
 from dotenv import load_dotenv
 
+import unique
+
 load_dotenv()
 
 # ---------- تنظیمات ----------
@@ -47,88 +49,6 @@ def load_topics():
         return json.load(f)
 
 
-def _read_history():
-    if HISTORY_FILE.exists():
-        try:
-            return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
-        except Exception:
-            return []
-    return []
-
-
-def _write_history(history):
-    HISTORY_FILE.write_text(
-        json.dumps(history, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-
-
-def record_topic(title: str):
-    """ثبت موضوعی که واقعاً منتشر شد (برای جلوگیری از تکرار)"""
-    history = _read_history()
-    if title not in history:
-        history.append(title)
-        _write_history(history)
-
-
-def get_today_topic(topics):
-    """
-    انتخاب موضوع بدون تکرار در یک دوره کامل:
-    ۱) موضوعات استفاده‌شده در HISTORY_FILE ذخیره می‌شوند.
-    ۲) هر بار از بین موضوعات «استفاده‌نشده» یکی تصادفی انتخاب می‌شود.
-    ۳) وقتی همه استفاده شدند، دوره جدید شروع می‌شود.
-    (ثبت در تاریخچه فقط بعد از ارسال موفق انجام می‌شود → record_topic)
-    """
-    history = _read_history()
-    used_titles = set(history)
-    available = [t for t in topics if t["title"] not in used_titles]
-
-    # اگر همه موضوعات استفاده شدند → دوره جدید
-    if not available:
-        print("🔄 دوره جدید موضوعات شروع شد (همه موضوع‌ها استفاده شده بودند).")
-        _write_history([])
-        history = []
-        available = list(topics)
-
-    chosen = random.choice(available)
-    remaining = len(topics) - len(history) - 1
-    print(f"📚 تاریخچه: {len(history)}/{len(topics)} استفاده‌شده "
-          f"({remaining} باقی‌مانده در این دوره)")
-    return chosen
-
-
-# ---------- صف عکس‌های آماده ----------
-MANIFEST_FILE = QUEUE_DIR / "manifest.json"
-
-
-def pop_from_queue():
-    """اولین عکس صف را برمی‌دارد و تاپیک متناظر آن را هم برمی‌گرداند"""
-    imgs = sorted(
-        [p for p in QUEUE_DIR.glob("*.jpg") if p.is_file()]
-        + [p for p in QUEUE_DIR.glob("*.png") if p.is_file()]
-    )
-    if not imgs:
-        return None, None
-
-    src = imgs[0]
-    dst = DONE_DIR / src.name
-    src.rename(dst)
-
-    topic = None
-    if MANIFEST_FILE.exists():
-        try:
-            manifest = json.loads(MANIFEST_FILE.read_text(encoding="utf-8"))
-            topic = manifest.get(src.name)
-        except Exception:
-            pass
-
-    print(f"📦 استفاده از عکس آماده در صف: {dst.name}")
-    print(f"   (باقی‌مانده در صف: {len(imgs) - 1} عکس)")
-    if topic:
-        print(f"   🏷️ موضوع عکس: {topic['title']}")
-    return dst, topic
-
-
-# ---------- تولید عکس ----------
 def generate_image_pollinations(prompt: str, seed: int = None) -> bytes:
     """تولید عکس رایگان با Pollinations (بدون کلید) + مدیریت محدودیت و خطاها"""
     if seed is None:
@@ -263,38 +183,61 @@ def send_to_telegram(image_path: Path, caption: str) -> bool:
 def main():
     test_mode = "--test" in sys.argv
     send_only = "--send-only" in sys.argv
-    force_generate = "--generate" in sys.argv   # صف را نادیده بگیر
+    force_generate = "--generate" in sys.argv
+    show_status = "--status" in sys.argv
 
     topics = load_topics()
-    topic = get_today_topic(topics)
+
+    if show_status:
+        unique.status_report(topics)
+        return
 
     today_str = datetime.date.today().isoformat()
     img_path = OUTPUT_DIR / f"content-{today_str}.jpg"
+    queued_ref = None
 
     if send_only:
         if not img_path.exists():
             print(f"❌ عکسی برای امروز پیدا نشد: {img_path}")
             sys.exit(1)
         print(f"📂 استفاده از عکس موجود: {img_path}")
+        topic = unique.pick_unique_topic(topics)
+        caption = build_caption(topic)
     else:
-        # ۱) اول صف عکس‌های آماده
-        queued, queued_topic = (None, None) if force_generate else pop_from_queue()
+        # ── لایه ۱+۲: اول از صف، فقط عکسی که موضوعش تکراری نباشد ──
+        queued_img, queued_topic = (None, None) if force_generate else unique.peek_next_image()
 
-        if queued:
-            # موضوع از manifest گرفته می‌شود تا عکس و کپشن هم‌خوان باشند
-            if queued_topic:
-                topic = queued_topic
-            img_path = OUTPUT_DIR / f"content-{today_str}{queued.suffix}"
-            img_path.write_bytes(queued.read_bytes())
-            print(f"✅ عکس آماده کپی شد: {img_path}\n")
+        if queued_img and queued_topic:
+            topic = queued_topic
+            img_path = OUTPUT_DIR / f"content-{today_str}{queued_img.suffix}"
+            img_path.write_bytes(queued_img.read_bytes())
+            print(f"📦 عکس از صف: {queued_img.name}")
+            print(f"   🏷️ موضوع: {topic['title']}")
+            caption = build_caption(topic)
         else:
-            print(f"📌 موضوع امروز: {topic['title']}\n")
-            # ۲) در غیر این صورت تولید خودکار
-            print("🖼️ صف خالی است — تولید خودکار عکس...\n")
+            # ── لایه ۱: موضوع تازه انتخاب می‌شود ──
+            topic = unique.pick_unique_topic(topics)
+            print(f"📌 موضوع امروز: {topic['title']}")
+            caption = build_caption(topic)
+
+            # ── لایه ۳: چک تکرار کپشن ──
+            if unique.is_caption_duplicate(caption):
+                print("⚠️ این کپشن قبلاً ارسال شده — تلاش برای موضوع دیگر...")
+                for _ in range(5):
+                    topic = unique.pick_unique_topic(topics)
+                    caption = build_caption(topic)
+                    if not unique.is_caption_duplicate(caption):
+                        break
+                else:
+                    print("❌ نتوانست موضوع یکتا پیدا کند.")
+                    sys.exit(1)
+                print(f"📌 موضوع جایگزین: {topic['title']}")
+
+            print("🖼️ صف خالی است — تولید خودکار عکس...")
             prompt = build_prompt(topic)
             try:
                 if os.getenv("OPENAI_API_KEY"):
-                    print("🤖 استفاده از OpenAI DALL-E...")
+                    print("🤖 OpenAI DALL-E...")
                     img_bytes = generate_image_openai(prompt)
                 else:
                     img_bytes = generate_image_pollinations(prompt)
@@ -303,24 +246,32 @@ def main():
                 sys.exit(1)
 
             img_path.write_bytes(img_bytes)
-            print(f"✅ عکس ذخیره شد: {img_path}\n")
+            print(f"✅ عکس ساخته شد: {img_path}")
 
-    # کپشن بعد از نهایی‌شدن موضوع ساخته می‌شود (هم‌خوان با عکس)
-    caption = build_caption(topic)
+        queued_ref = queued_img
 
     if test_mode:
-        print("🧪 حالت تست — ارسال نشد.\n" + "—" * 40)
+        print("\n🧪 حالت تست — ارسال نشد.\n" + "—" * 40)
+        print(f"📌 موضوع: {topic['title']}")
         print(caption)
         print("—" * 40)
         return
 
+    # ── ارسال ──
     if send_to_telegram(img_path, caption):
-        record_topic(topic["title"])   # فقط وقتی ارسال موفق بود ثبت می‌شود
+        # ثبت همه لایه‌ها بعد از موفقیت
+        unique.record_topic(topic["title"])
+        unique.record_caption(caption)
+        if queued_ref:
+            unique.consume_image(queued_ref)
+            remaining = len(list(unique.QUEUE_DIR.glob("*.jpg")))
+            print(f"🧹 عکس از صف خارج شد — {remaining} عکس باقی مانده")
+
         print("\n🎉 با موفقیت به کانال تلگرام ارسال شد!")
         print(f"   🔗 https://t.me/{CHANNEL_ID.lstrip('@')}")
     else:
-        print("\n⚠️ ارسال ناموفق. عکس در پوشه output ذخیره شده و می‌توانی بعداً "
-              "با `python agent.py --send-only` بفرستی.")
+        print("\n⚠️ ارسال ناموفق. عکس در output ذخیره شد — بعداً با "
+              "`python agent.py --send-only` بفرست.")
 
 
 if __name__ == "__main__":
